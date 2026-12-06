@@ -1,0 +1,414 @@
+{
+  "version": "2.2.0",
+  "summary": {
+    "title": "Filament Email Previews",
+    "owner": "TimeZHero",
+    "description": "Filament plugin that lists the mailables of a host Laravel app and renders them from form input. Models the package as it is: one panel page, no routes of its own beyond it, no tables, no outbound calls.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "Email preview page",
+        "diagramType": "STRIDE",
+        "placeholder": "New STRIDE diagram description",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.2.0",
+        "description": "Data flows of the plugin inside a host panel.",
+        "cells": [
+          {
+            "position": {
+              "x": 20,
+              "y": 190
+            },
+            "size": {
+              "width": 200,
+              "height": 160
+            },
+            "attrs": {
+              "label": {
+                "text": "Browser"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "2b6d543f-c996-46b4-958d-bc007530ee9f",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Browser",
+              "description": "Untrusted client.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 380,
+              "y": 180
+            },
+            "size": {
+              "width": 630,
+              "height": 240
+            },
+            "attrs": {
+              "label": {
+                "text": "Host application"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": -1,
+            "id": "1301d163-fa89-4707-b239-cedea92a09ac",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Host application",
+              "description": "The Laravel app that installed the plugin.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false
+            }
+          },
+          {
+            "position": {
+              "x": 40,
+              "y": 220
+            },
+            "size": {
+              "width": 150,
+              "height": 80
+            },
+            "attrs": {
+              "text": {
+                "text": "Panel user"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 1,
+            "id": "cd033e35-15c9-4e81-b775-e2aba8d47989",
+            "data": {
+              "type": "tm.Actor",
+              "name": "Panel user",
+              "description": "A signed-in user of the host Filament panel.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "providesAuthentication": false
+            }
+          },
+          {
+            "position": {
+              "x": 420,
+              "y": 220
+            },
+            "size": {
+              "width": 150,
+              "height": 150
+            },
+            "attrs": {
+              "text": {
+                "text": "Host app with Filament Email Previews"
+              },
+              "body": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 1,
+            "id": "2688f03b-3671-4c30-bb27-fe501d0685d3",
+            "data": {
+              "type": "tm.Process",
+              "name": "Host app with Filament Email Previews",
+              "description": "FilamentEmailPreviewsPlugin registers the EmailPreviews page on a panel. MailableDiscovery scans the configured directories, MailableParameter maps constructor parameters to form fields, MailablePreviewer builds and renders the mailable.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "4bb0892a-3025-4795-adf0-9998a57c6271",
+                  "title": "Previews reachable by every panel user",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "The page renders any mailable with any record. Registered on a production panel without a rule, every panel user could read data through them.",
+                  "mitigation": "Deny by default: without authorize() the page answers 403 outside the local environment, and the navigation item is hidden. authorize() accepts an ability name checked on the panel user (a guest or a non-authorizable user is refused), a callback or a boolean. Access is checked before the mailable is resolved.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 1,
+                  "score": ""
+                },
+                {
+                  "id": "e355a0a1-ed8a-4031-8be0-0d7808280cd7",
+                  "title": "Arbitrary class built from the URL",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "The selected mailable comes from the query string and from a Livewire call, and the property holding it is client-writable. Instantiating that value directly would let a user construct any class.",
+                  "mitigation": "The value is only a key looked up in the discovered list (instantiable Mailable subclasses of the configured directories or explicitly registered) on every request. An unknown key is a 404 on load and on selection; one written into the property afterwards selects nothing.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 2,
+                  "score": ""
+                },
+                {
+                  "id": "3e328802-28d5-4219-bcc7-717e5ca24a91",
+                  "title": "Email HTML executes in the panel origin",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Tampering",
+                  "description": "Rendered mail can contain stored user data or raw HTML; injected script would run with the admin session.",
+                  "mitigation": "The HTML is shown through srcdoc in an iframe with an empty sandbox attribute (unique origin, scripts and forms disabled) and referrerpolicy=no-referrer, per the OWASP HTML5 Security Cheat Sheet.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 3,
+                  "score": ""
+                },
+                {
+                  "id": "86d00619-554f-4af4-8ce9-228ed933212f",
+                  "title": "Previewing runs mailable code",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Tampering",
+                  "description": "Building a preview runs the mailable constructor, envelope and content with user-chosen arguments, and the container resolves other class parameters. A mailable with side effects in those methods executes them.",
+                  "mitigation": "Accepted: the mail is never sent or queued, and only authorized users can trigger it. Host apps keep side effects out of mailable constructors.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 4,
+                  "score": ""
+                },
+                {
+                  "id": "81fc81b6-1bbf-425a-81f8-1e3127e41858",
+                  "title": "Exception details leaking to the user",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Information disclosure",
+                  "description": "A mailable that fails to build or render throws an exception whose message can reveal paths, class names and the technology in use.",
+                  "mitigation": "The exception is caught and only a generic warning reaches the browser (a boolean in the Livewire event). The message goes to the log with the mailable class, never the form values.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 5,
+                  "score": ""
+                },
+                {
+                  "id": "d8dde3f5-8d48-42dd-bae0-1c8499ecf5fc",
+                  "title": "Repeated renders",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Denial of service",
+                  "description": "Every parameter change renders a mail view (debounced 500 ms in the browser only); there is no server-side rate limit.",
+                  "mitigation": "Accepted for an authorized, signed-in audience. Host apps can add throttling middleware to the panel.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 6,
+                  "score": ""
+                }
+              ],
+              "handlesCardPayment": false,
+              "handlesGoodsOrServices": false,
+              "isWebApplication": true,
+              "privilegeLevel": ""
+            }
+          },
+          {
+            "position": {
+              "x": 800,
+              "y": 260
+            },
+            "size": {
+              "width": 170,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Host database"
+              },
+              "topLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "stroke": "red",
+                "strokeWidth": 2.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 1,
+            "id": "55b64441-2711-4bcf-adc9-817143073c39",
+            "data": {
+              "type": "tm.Store",
+              "name": "Host database",
+              "description": "The host application's database, read through its Eloquent models.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "337f3061-3604-48a3-a4e0-3e5b7b119ac9",
+                  "title": "Model selects bypass the host app's policies",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "A model parameter becomes a search over that model's table. Global scopes apply, policies and per-record rules do not, so a preview user can look up and render any record of any model a mailable accepts.",
+                  "mitigation": "Restrict authorize() to roles allowed to read that data. Lookups return the key and one label column only; modelLabelColumn() chooses a non-sensitive one.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 7,
+                  "score": ""
+                },
+                {
+                  "id": "882d1b96-d6a7-4112-9f48-554558f1f044",
+                  "title": "Unbounded reads on host tables",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "The package knows nothing about table sizes; preloading options or a contains-search would scan or load whole tables.",
+                  "mitigation": "ModelLookup never loads a table: selects open on the newest 10 records ordered by primary key, and every query reads two columns, at most 50 rows, prefix match on the label column or exact key match, and no query at all for a search that cannot match. Schema inspection runs only when a lookup is executed.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 8,
+                  "score": ""
+                },
+                {
+                  "id": "174a15e9-58ff-4544-ab04-fd29b7bbc12d",
+                  "title": "SQL injection through the search box",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "The search text reaches a where clause.",
+                  "mitigation": "Values are bound parameters and LIKE wildcards are escaped. Column names come from the model, the schema or plugin configuration, never from the request.",
+                  "modelType": "STRIDE",
+                  "new": false,
+                  "number": 9,
+                  "score": ""
+                }
+              ],
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": false,
+              "isSigned": false
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Preview requests",
+              "description": "Panel page loads and Livewire calls: form state, model searches, render.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isBidirectional": true,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS"
+            },
+            "id": "6a3741be-200c-45fa-824f-8e407e172334",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Preview requests"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "cd033e35-15c9-4e81-b775-e2aba8d47989"
+            },
+            "target": {
+              "cell": "2688f03b-3671-4c30-bb27-fe501d0685d3"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {
+                  "name": "block"
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 10,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "Model lookups",
+              "description": "Bounded Eloquent queries for model parameters.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isBidirectional": true,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "SQL"
+            },
+            "id": "6bf3e6b2-eb7d-40ff-977e-cbf933cb43ad",
+            "labels": [
+              {
+                "position": 0.5,
+                "attrs": {
+                  "label": {
+                    "text": "Model lookups"
+                  }
+                }
+              }
+            ],
+            "source": {
+              "cell": "2688f03b-3671-4c30-bb27-fe501d0685d3"
+            },
+            "target": {
+              "cell": "55b64441-2711-4bcf-adc9-817143073c39"
+            },
+            "vertices": []
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 9
+  }
+}
